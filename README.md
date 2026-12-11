@@ -1,5 +1,7 @@
 # Capacitor Background Geolocation Plugin: Location Tracking and Geofencing
 
+<a id="background-geolocation"></a>
+
 Track precise location in the background and monitor native geofences on iOS and Android. Built for delivery, fitness and field service apps that keep tracking when the screen is off.
 
 `@capgo/background-geolocation` is a Capacitor plugin for iOS and Android, with a web fallback for development, usable in Ionic and plain Capacitor apps.
