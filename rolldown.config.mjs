@@ -12,7 +12,8 @@ export default defineConfig({
       },
       sourcemap: true,
       codeSplitting: false,
-      strict: true,
+      strict: false,
+      intro: "'use strict';",
     },
     {
       file: 'dist/plugin.cjs.js',

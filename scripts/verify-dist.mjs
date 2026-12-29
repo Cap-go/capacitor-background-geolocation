@@ -122,10 +122,18 @@ function verifyEntryPointsAndInventory() {
 
 async function verifyIifeBundle() {
   const code = readFileSync(resolve(distDir, 'plugin.js'), 'utf8');
-  assert.ok(/['"]use strict['"];/.test(code), 'IIFE bundle must emit a "use strict" directive');
+  assert.ok(!/^\s*['"]use strict['"];/.test(code), 'IIFE bundle must not emit a top-level "use strict" directive');
+  assert.ok(
+    /\(function\([^)]*\)\s*\{\s*['"]use strict['"];/.test(code),
+    'IIFE bundle must emit "use strict" inside the wrapper function',
+  );
   const { calls, pluginProxy, core, MockWebPlugin } = createCoreMock();
   const context = vm.createContext({ capacitorExports: core });
   vm.runInContext(code, context, { filename: 'dist/plugin.js' });
+
+  const concatContext = vm.createContext({ capacitorExports: createCoreMock().core });
+  vm.runInContext(`${code}\n;trailingSloppy = true;`, concatContext, { filename: 'dist/plugin.js' });
+  assert.equal(concatContext.trailingSloppy, true, 'IIFE strict mode must not leak to concatenated scripts');
 
   const exported = context.capacitorBackgroundGeolocation;
   assert.ok(exported && typeof exported === 'object', 'IIFE global capacitorBackgroundGeolocation is missing');
@@ -138,7 +146,7 @@ async function verifyIifeBundle() {
 
 async function verifyCjsBundle() {
   const code = readFileSync(resolve(distDir, 'plugin.cjs.js'), 'utf8');
-  assert.ok(/['"]use strict['"];/.test(code), 'CJS bundle must emit a "use strict" directive');
+  assert.ok(/^\s*['"]use strict['"];/.test(code), 'CJS bundle must emit a top-level "use strict" directive');
   const { calls, pluginProxy, core, MockWebPlugin } = createCoreMock();
   const moduleObj = { exports: {} };
   const strictRequire = (id) => {
