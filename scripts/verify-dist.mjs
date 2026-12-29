@@ -45,15 +45,20 @@ async function verifyWebImplementation(options, MockWebPlugin, label) {
   const expectedMethods = [
     'start',
     'stop',
+    'openSettings',
+    'setPlannedRoute',
     'setupGeofencing',
+    'updateHeaders',
+    'clearGeofenceQueue',
     'addGeofence',
     'removeGeofence',
     'removeAllGeofences',
     'getMonitoredGeofences',
-    'checkPermissions',
-    'requestPermissions',
     'getLocationLog',
     'clearLocationLog',
+    'checkPermissions',
+    'requestPermissions',
+    'getPluginVersion',
   ];
   for (const method of expectedMethods) {
     assert.equal(typeof webInstance[method], 'function', `${label}: missing method ${method}`);
@@ -117,6 +122,7 @@ function verifyEntryPointsAndInventory() {
 
 async function verifyIifeBundle() {
   const code = readFileSync(resolve(distDir, 'plugin.js'), 'utf8');
+  assert.ok(/['"]use strict['"];/.test(code), 'IIFE bundle must emit a "use strict" directive');
   const { calls, pluginProxy, core, MockWebPlugin } = createCoreMock();
   const context = vm.createContext({ capacitorExports: core });
   vm.runInContext(code, context, { filename: 'dist/plugin.js' });
@@ -132,6 +138,7 @@ async function verifyIifeBundle() {
 
 async function verifyCjsBundle() {
   const code = readFileSync(resolve(distDir, 'plugin.cjs.js'), 'utf8');
+  assert.ok(/['"]use strict['"];/.test(code), 'CJS bundle must emit a "use strict" directive');
   const { calls, pluginProxy, core, MockWebPlugin } = createCoreMock();
   const moduleObj = { exports: {} };
   const strictRequire = (id) => {
