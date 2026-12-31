@@ -145,7 +145,7 @@ export interface StartOptions {
    * location POSTs continue even after the user swipes the app away from the
    * recents list and its process is killed. On iOS, locations are POSTed
    * natively for as long as the system keeps the app running; iOS itself stops
-   * location updates when the user terminates the app (an OS restriction — iOS
+   * location updates when the user terminates the app (an OS restriction: iOS
    * has no equivalent of Android's restartable foreground service).
    *
    * Delivery is best-effort: there is no on-disk queue and no automatic retry.
